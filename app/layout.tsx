@@ -3,9 +3,9 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'CrateTrack — Produce Operations',
-  description: 'Record pineapple crate weights, manage deliveries, and review produce intake reports with CrateTrack.',
-  generator: 'v0.app',
+  title: 'CrateTrack \u2014 Crate Weighing Operations',
+  description:
+    'Automated crate weight capture, centralized cloud audit logging, and live delivery monitoring with CrateTrack.',
   icons: {
     icon: [
       {

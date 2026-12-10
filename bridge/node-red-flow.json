@@ -1,0 +1,117 @@
+[
+  {
+    "id": "cratetrack-flow-tab",
+    "type": "tab",
+    "label": "CrateTrack K230 Bridge",
+    "disabled": false,
+    "info": "Subscribes to local Mosquitto topic canmv/ocr and forwards OCR payloads to CrateTrack /api/scale/ingest."
+  },
+  {
+    "id": "cratetrack-mqtt-broker",
+    "type": "mqtt-broker",
+    "name": "Local Mosquitto",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": ""
+  },
+  {
+    "id": "cratetrack-mqtt-in",
+    "type": "mqtt in",
+    "z": "cratetrack-flow-tab",
+    "name": "K230 OCR (canmv/ocr)",
+    "topic": "canmv/ocr",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "cratetrack-mqtt-broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "cratetrack-fn-headers"
+      ]
+    ]
+  },
+  {
+    "id": "cratetrack-fn-headers",
+    "type": "function",
+    "z": "cratetrack-flow-tab",
+    "name": "Inject x-ingest-secret",
+    "func": "const secret = env.get('SCALE_INGEST_SECRET') || '<YOUR_SCALE_INGEST_SECRET>';\n\nif (msg.payload === null || msg.payload === undefined) {\n    return null;\n}\n\nif (typeof msg.payload !== 'string') {\n    msg.payload = JSON.stringify(msg.payload);\n} else {\n    msg.payload = msg.payload.trim();\n}\n\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    'content-type': msg.payload.startsWith('{') ? 'application/json' : 'text/plain; charset=utf-8',\n    'x-ingest-secret': secret\n});\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 160,
+    "wires": [
+      [
+        "cratetrack-http-ingest"
+      ]
+    ]
+  },
+  {
+    "id": "cratetrack-http-ingest",
+    "type": "http request",
+    "z": "cratetrack-flow-tab",
+    "name": "POST CrateTrack Ingest",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "https://<YOUR_VERCEL_DOMAIN>/api/scale/ingest",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 650,
+    "y": 160,
+    "wires": [
+      [
+        "cratetrack-debug-response"
+      ]
+    ]
+  },
+  {
+    "id": "cratetrack-debug-response",
+    "type": "debug",
+    "z": "cratetrack-flow-tab",
+    "name": "Ingest Response",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "statusCode",
+    "statusType": "msg",
+    "x": 900,
+    "y": 160,
+    "wires": []
+  }
+]
