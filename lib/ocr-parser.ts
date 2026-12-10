@@ -23,6 +23,30 @@ const PURE_NUMBER_REGEX = /^-?\d+(?:[.,]\d+)?$/;
 const PURE_KG_REGEX = /^kgs?\.?$/i;
 const ENDS_WITH_NUMBER_REGEX = /(?:^|\s)-?\d+(?:[.,]\d+)?$/;
 
+const NON_ROI_OBJECT_KEYS: Record<string, boolean> = {
+  rawText: true,
+  raw_text: true,
+  text: true,
+  payload: true,
+  crateId: true,
+  crate_code: true,
+  crateCode: true,
+  weightKg: true,
+  weight_kg: true,
+  topic: true,
+  qos: true,
+  retain: true,
+  _msgid: true,
+  msgId: true,
+  timestamp: true,
+  updatedAt: true,
+  updated_at: true,
+  clientId: true,
+  client_id: true,
+  deviceId: true,
+  device_id: true,
+};
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -233,7 +257,8 @@ function parseWeightFromSegments(textWithoutCrates: string): number | null {
       const rawToken = tokens[j];
       const trimmedToken = rawToken.replace(/^[,;(\["']+|[)\]"',;!?]+$/g, '');
       const cleanToken =
-        trimmedToken.endsWith('.') && trimmedToken.indexOf('.') === trimmedToken.length - 1
+        trimmedToken.endsWith('.') &&
+        trimmedToken.indexOf('.') === trimmedToken.length - 1
           ? trimmedToken.slice(0, -1)
           : trimmedToken;
 
@@ -279,6 +304,56 @@ function parseFromPlainText(rawText: string): ParsedScalePayload {
   };
 }
 
+function tryParseJsonString(value: string): unknown {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+    (trimmed.startsWith('"') && trimmed.endsWith('"'))
+  ) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function unwrapPayloadContainer(
+  obj: Record<string, unknown>
+): Record<string, unknown> {
+  let resolvedObj: Record<string, unknown> = obj;
+
+  for (let depth = 0; depth < 4; depth++) {
+    const payloadVal = resolvedObj.payload;
+
+    if (isPlainObject(payloadVal)) {
+      const rest: Record<string, unknown> = { ...resolvedObj };
+      delete rest.payload;
+      resolvedObj = { ...rest, ...payloadVal };
+      continue;
+    }
+
+    if (typeof payloadVal === 'string') {
+      const parsedInner = tryParseJsonString(payloadVal);
+      if (isPlainObject(parsedInner)) {
+        const rest: Record<string, unknown> = { ...resolvedObj };
+        delete rest.payload;
+        resolvedObj = { ...rest, ...parsedInner };
+        continue;
+      }
+      if (typeof parsedInner === 'string') {
+        resolvedObj = { ...resolvedObj, payload: parsedInner };
+        continue;
+      }
+    }
+
+    break;
+  }
+
+  return resolvedObj;
+}
+
 function extractTextCandidate(obj: Record<string, unknown>): string | null {
   const candidates = [obj.rawText, obj.raw_text, obj.text, obj.payload];
   for (let i = 0; i < candidates.length; i++) {
@@ -290,7 +365,51 @@ function extractTextCandidate(obj: Record<string, unknown>): string | null {
   return null;
 }
 
-export function parseScalePayload(rawBody: string): ParsedScalePayload {
+function extractRoiTextCandidate(obj: Record<string, unknown>): string | null {
+  const parts: string[] = [];
+  const seenKeys: Record<string, boolean> = {};
+  const priorityKeys = ['left', 'right'];
+
+  for (let i = 0; i < priorityKeys.length; i++) {
+    const key = priorityKeys[i];
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      seenKeys[key] = true;
+      const val = obj[key];
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (trimmed.length > 0) {
+          parts.push(trimmed);
+        }
+      }
+    }
+  }
+
+  const keys = Object.keys(obj);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    if (seenKeys[key] || NON_ROI_OBJECT_KEYS[key]) {
+      continue;
+    }
+    const val = obj[key];
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed.length > 0) {
+        parts.push(trimmed);
+      }
+    }
+  }
+
+  if (parts.length === 0) {
+    return null;
+  }
+
+  return parts.join(' | ');
+}
+
+function parseScalePayloadInternal(
+  rawBody: string,
+  depth: number
+): ParsedScalePayload {
   const trimmedBody = rawBody.trim();
   if (trimmedBody.length === 0) {
     return {
@@ -308,6 +427,12 @@ export function parseScalePayload(rawBody: string): ParsedScalePayload {
   }
 
   if (typeof parsedJson === 'string') {
+    if (depth < 2) {
+      const innerParsed = tryParseJsonString(parsedJson);
+      if (isPlainObject(innerParsed) || typeof innerParsed === 'string') {
+        return parseScalePayloadInternal(parsedJson, depth + 1);
+      }
+    }
     return parseFromPlainText(parsedJson);
   }
 
@@ -315,21 +440,33 @@ export function parseScalePayload(rawBody: string): ParsedScalePayload {
     return parseFromPlainText(trimmedBody);
   }
 
-  // Unwrap Node-RED style nested payload objects (up to 2 levels)
-  let resolvedObj: Record<string, unknown> = parsedJson;
-  if (isPlainObject(resolvedObj.payload)) {
-    resolvedObj = { ...resolvedObj, ...resolvedObj.payload };
-    if (isPlainObject(resolvedObj.payload)) {
-      resolvedObj = { ...resolvedObj, ...resolvedObj.payload };
-    }
-  }
-
-  const textCandidate = extractTextCandidate(resolvedObj);
-  const parsedFromText =
-    textCandidate !== null ? parseFromPlainText(textCandidate) : null;
+  const resolvedObj = unwrapPayloadContainer(parsedJson);
 
   const directCrateField =
     resolvedObj.crateId ?? resolvedObj.crate_code ?? resolvedObj.crateCode;
+  const hasDirectWeightKey =
+    resolvedObj.weightKg !== undefined || resolvedObj.weight_kg !== undefined;
+
+  let textCandidate = extractTextCandidate(resolvedObj);
+  if (
+    textCandidate !== null &&
+    depth < 2 &&
+    directCrateField === undefined &&
+    !hasDirectWeightKey
+  ) {
+    const innerParsed = tryParseJsonString(textCandidate);
+    if (isPlainObject(innerParsed)) {
+      return parseScalePayloadInternal(textCandidate, depth + 1);
+    }
+  }
+
+  if (textCandidate === null) {
+    textCandidate = extractRoiTextCandidate(resolvedObj);
+  }
+
+  const parsedFromText =
+    textCandidate !== null ? parseFromPlainText(textCandidate) : null;
+
   let crateCode: string | null = null;
   if (typeof directCrateField === 'string' && directCrateField.trim().length > 0) {
     crateCode = extractAndStripCrateCodes(directCrateField).crateCode;
@@ -337,8 +474,6 @@ export function parseScalePayload(rawBody: string): ParsedScalePayload {
     crateCode = parsedFromText.crateCode;
   }
 
-  const hasDirectWeightKey =
-    resolvedObj.weightKg !== undefined || resolvedObj.weight_kg !== undefined;
   const directWeightRaw =
     resolvedObj.weightKg !== undefined
       ? resolvedObj.weightKg
@@ -367,4 +502,8 @@ export function parseScalePayload(rawBody: string): ParsedScalePayload {
     crateCode,
     weightKg,
   };
+}
+
+export function parseScalePayload(rawBody: string): ParsedScalePayload {
+  return parseScalePayloadInternal(rawBody, 0);
 }
