@@ -1,13 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-  Check,
-  Cpu,
-  Settings2,
-  ShieldCheck,
-  TriangleAlert,
-} from 'lucide-react'
+import { Check, TriangleAlert } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ApiError, apiClient } from '@/lib/cratetrack-service'
 import type { Settings } from '@/lib/types'
 
@@ -99,144 +96,173 @@ export function SettingsView({
   }
 
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">SUPERVISOR CONFIGURATION</div>
-          <h1>Settings</h1>
-          <p>
-            Configure centralized tare deduction and net-weight compliance
-            thresholds.
-          </p>
-        </div>
-      </div>
+    <div className="max-w-3xl space-y-5">
+      <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        Settings
+      </h1>
 
-      <section className="settings-card">
-        <form onSubmit={handleSubmit}>
-          <div className="settings-intro">
-            <div className="start-icon">
-              <Settings2 size={21} />
-            </div>
-            <div>
-              <h2>Weighing configuration</h2>
-              <p>
-                Applied server-side whenever a crate is recorded via K230 OCR
-                or Simulator.
-              </p>
-            </div>
-          </div>
-
+      <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="error-banner" role="alert" style={{ marginTop: 16 }}>
-              <TriangleAlert size={15} />
+            <div
+              className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              role="alert"
+            >
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="settings-fields">
-            <label>
-              Tare weight (kg)
-              <input
-                type="number"
-                min="0"
-                max="9999.99"
-                step="0.05"
-                disabled={saving}
-                value={tareText}
-                onChange={(e) => setTareText(e.target.value)}
-              />
-              <small>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-tare"
+                className="block text-xs font-medium text-foreground"
+              >
+                Tare weight (kg)
+              </label>
+              <div className="relative">
+                <Input
+                  id="settings-tare"
+                  type="number"
+                  min="0"
+                  max="9999.99"
+                  step="0.05"
+                  disabled={saving}
+                  value={tareText}
+                  onChange={(e) => setTareText(e.target.value)}
+                  className="pr-10 font-mono tabular-nums"
+                />
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs text-muted-foreground">
+                  kg
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
                 Empty crate weight automatically deducted from gross reading.
-              </small>
-            </label>
-
-            <div className="threshold-fields">
-              <label>
-                Underweight below (kg)
-                <input
-                  type="number"
-                  min="0"
-                  max="500"
-                  step="0.1"
-                  disabled={saving}
-                  value={minNetText}
-                  onChange={(e) => setMinNetText(e.target.value)}
-                />
-                <small>Minimum compliant net weight</small>
-              </label>
-
-              <label>
-                Overweight above (kg)
-                <input
-                  type="number"
-                  min="0"
-                  max="500"
-                  step="0.1"
-                  disabled={saving}
-                  value={maxNetText}
-                  onChange={(e) => setMaxNetText(e.target.value)}
-                />
-                <small>Maximum compliant net weight</small>
-              </label>
+              </p>
             </div>
 
-            {validationError && (
-              <div className="sim-warning">{validationError}</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-min-net"
+                  className="block text-xs font-medium text-foreground"
+                >
+                  Underweight below (kg)
+                </label>
+                <div className="relative">
+                  <Input
+                    id="settings-min-net"
+                    type="number"
+                    min="0"
+                    max="500"
+                    step="0.1"
+                    disabled={saving}
+                    value={minNetText}
+                    onChange={(e) => setMinNetText(e.target.value)}
+                    className="pr-10 font-mono tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs text-muted-foreground">
+                    kg
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Minimum compliant net weight
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-max-net"
+                  className="block text-xs font-medium text-foreground"
+                >
+                  Overweight above (kg)
+                </label>
+                <div className="relative">
+                  <Input
+                    id="settings-max-net"
+                    type="number"
+                    min="0"
+                    max="500"
+                    step="0.1"
+                    disabled={saving}
+                    value={maxNetText}
+                    onChange={(e) => setMaxNetText(e.target.value)}
+                    className="pr-10 font-mono tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs text-muted-foreground">
+                    kg
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Maximum compliant net weight
+                </p>
+              </div>
+            </div>
+
+            {validationError ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+              >
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                <span>{validationError}</span>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-border bg-muted/35 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-foreground">
+                    Compliant net band
+                  </span>
+                  <Badge variant="success">Valid band</Badge>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span>
+                    Net:{' '}
+                    <strong className="font-mono text-foreground tabular-nums">
+                      {parsedMin.toFixed(2)}&ndash;{parsedMax.toFixed(2)} kg
+                    </strong>
+                  </span>
+                  <span>
+                    Tare:{' '}
+                    <strong className="font-mono text-foreground tabular-nums">
+                      {parsedTare.toFixed(2)} kg
+                    </strong>
+                  </span>
+                  <span>
+                    Expected gross:{' '}
+                    <strong className="font-mono text-foreground tabular-nums">
+                      {(parsedTare + parsedMin).toFixed(2)}&ndash;
+                      {(parsedTare + parsedMax).toFixed(2)} kg
+                    </strong>
+                  </span>
+                </div>
+              </div>
             )}
           </div>
 
-          <div className="settings-footer">
-            <span>
-              <ShieldCheck size={15} />
-              Saved to Supabase cloud &middot; Last updated by{' '}
-              <b>{settings.updatedBy}</b> ({formatUpdatedAt(settings.updatedAt)}
-              )
-            </span>
-            <button
+          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-foreground">
+              Last updated by{' '}
+              <span className="font-medium text-foreground">
+                {settings.updatedBy}
+              </span>{' '}
+              &middot;{' '}
+              <span className="font-mono tabular-nums">
+                {formatUpdatedAt(settings.updatedAt)}
+              </span>
+            </p>
+
+            <Button
               type="submit"
-              className="primary-button"
               disabled={Boolean(validationError) || saving}
             >
-              <Check size={16} />
-              {saving ? 'Saving\u2026' : 'Save settings'}
-            </button>
+              <Check className="size-4" />
+              <span>{saving ? 'Saving\u2026' : 'Save settings'}</span>
+            </Button>
           </div>
         </form>
       </section>
-
-      <section className="adapter-card">
-        <div className="adapter-symbol">
-          <Cpu size={19} />
-        </div>
-        <div>
-          <div className="eyebrow">HARDWARE INGEST PIPELINE</div>
-          <h2>K230 AI OCR &rarr; Mosquitto &rarr; Node-RED &rarr; Cloud</h2>
-          <p>
-            The CanMV K230 camera reads both the Crate ID label (CR-0000) and
-            the scale LCD in a single frame, publishing to local Mosquitto MQTT
-            where Node-RED forwards readings over HTTPS to CrateTrack.
-          </p>
-          <code>
-            POST /api/scale/ingest &middot; x-ingest-secret &middot; 2.0s server-clock
-            settle
-          </code>
-        </div>
-        <span className="adapter-active">
-          <i />
-          CLOUD SYNCED
-        </span>
-      </section>
-
-      <div className="data-notice">
-        <ShieldCheck size={18} />
-        <p>
-          <strong>Centralized cloud audit log.</strong>
-          <br />
-          Deliveries, crate weights, threshold changes, and void reasons are
-          persisted in Supabase PostgreSQL with Separation of Duties enforced on
-          every API endpoint.
-        </p>
-      </div>
-    </>
+    </div>
   )
 }
