@@ -649,22 +649,17 @@ export default function CrateTrack() {
             }}
             className="flex items-center gap-2.5 text-white no-underline"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
-              <PackageCheck size={17} strokeWidth={1.9} />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
+              <PackageCheck size={16} strokeWidth={1.9} />
             </span>
-            <span className="leading-none">
-              <span className="block text-sm font-semibold tracking-tight text-white">
-                CrateTrack
-              </span>
-              <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
-                Weighing Ops
-              </span>
+            <span className="text-[15px] font-semibold tracking-tight text-white">
+              CrateTrack
             </span>
           </a>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-5">
-          <div className="mb-2 px-2.5 text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
+          <div className="mb-2 px-2.5 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
             Workspace
           </div>
           <nav className="space-y-1" aria-label="Main navigation">
@@ -678,7 +673,10 @@ export default function CrateTrack() {
               }`}
             >
               {isSupervisor ? (
-                <Eye size={16} className={section === 'operator' ? 'text-[#34d399]' : ''} />
+                <Eye
+                  size={16}
+                  className={section === 'operator' ? 'text-[#34d399]' : ''}
+                />
               ) : (
                 <LayoutDashboard
                   size={16}
@@ -734,7 +732,7 @@ export default function CrateTrack() {
         </div>
 
         <div className="border-t border-slate-800/80 p-3">
-          <div className="flex items-center gap-2.5 rounded-md px-1.5 py-2">
+          <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 font-mono text-xs font-semibold text-slate-100">
               {initials}
             </div>
@@ -742,16 +740,8 @@ export default function CrateTrack() {
               <div className="truncate text-xs font-medium text-slate-100">
                 {user.displayName}
               </div>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate font-mono text-[10px] text-slate-400">
-                  @{user.username}
-                </span>
-                <Badge
-                  variant={isSupervisor ? 'info' : 'success'}
-                  className="px-1.5 py-0 text-[9px] uppercase"
-                >
-                  {user.role}
-                </Badge>
+              <div className="truncate font-mono text-[11px] text-slate-400">
+                @{user.username} &middot; {user.role}
               </div>
             </div>
           </div>
@@ -761,7 +751,7 @@ export default function CrateTrack() {
             variant="ghost"
             size="sm"
             onClick={() => void handleLogout()}
-            className="mt-2 w-full justify-start border border-slate-800 bg-slate-900/60 text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="mt-1.5 w-full justify-start text-slate-400 hover:bg-slate-800/80 hover:text-white"
           >
             <LogOut size={14} />
             <span>Sign out</span>
@@ -789,19 +779,22 @@ export default function CrateTrack() {
           </a>
 
           <div className="flex items-center gap-2">
-            <Badge
-              variant={isSupervisor ? 'info' : 'success'}
-              className="text-[10px] uppercase"
+            <span
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                isSupervisor
+                  ? 'border-blue-500/30 bg-blue-500/15 text-blue-300'
+                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+              }`}
             >
               {user.role}
-            </Badge>
+            </span>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               aria-label="Sign out"
               onClick={() => void handleLogout()}
-              className="border border-slate-800 bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <LogOut size={14} />
             </Button>
@@ -928,10 +921,7 @@ export default function CrateTrack() {
           {section === 'operator' && (
             <>
               <div className="mb-6">
-                <div className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-                  {isSupervisor ? 'Supervisor Live Monitor' : 'Dock Operations'}
-                </div>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                   {isSupervisor ? 'Live Dock Monitor' : 'Dock Operations'}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1163,7 +1153,7 @@ export default function CrateTrack() {
                     </span>{' '}
                     &middot; Tare deduction{' '}
                     <span className="font-mono font-medium text-foreground tabular-nums">
-                      {settings.tare} kg
+                      {settings.tare.toFixed(2)} kg
                     </span>
                   </span>
                 </div>
