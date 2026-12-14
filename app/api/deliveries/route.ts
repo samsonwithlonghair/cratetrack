@@ -4,9 +4,11 @@ import { requireRole } from '../../../lib/auth';
 import {
   DbCrateRow,
   DbDeliveryRow,
+  DbSettingsRow,
   getSupabaseAdmin,
   mapCrateRow,
   mapDeliveryRow,
+  mapSettingsRow,
 } from '../../../lib/supabase-admin';
 import type { Crate } from '../../../lib/types';
 
@@ -24,7 +26,7 @@ export async function GET() {
   const { data: deliveryRowsData, error: deliveriesError } = await supabase
     .from('deliveries')
     .select(
-      'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+      'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
     )
     .order('started_at', { ascending: false });
 
@@ -172,6 +174,36 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const { data: settingsRowData, error: settingsError } = await supabase
+    .from('settings')
+    .select('id, tare, min_net, max_net, updated_at, updated_by')
+    .eq('id', 1)
+    .maybeSingle();
+
+  if (settingsError) {
+    return NextResponse.json(
+      { error: 'Failed to load weighing settings.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const currentSettings = settingsRowData
+    ? mapSettingsRow(settingsRowData as DbSettingsRow)
+    : null;
+
+  const snapshotTare =
+    currentSettings && Number.isFinite(currentSettings.tare)
+      ? currentSettings.tare
+      : 2.0;
+  const snapshotMinNet =
+    currentSettings && Number.isFinite(currentSettings.minNet)
+      ? currentSettings.minNet
+      : 15.0;
+  const snapshotMaxNet =
+    currentSettings && Number.isFinite(currentSettings.maxNet)
+      ? currentSettings.maxNet
+      : 25.0;
+
   const startedAt = new Date().toISOString();
   const maxAttempts = 5;
 
@@ -185,13 +217,16 @@ export async function POST(req: NextRequest) {
         supplier,
         plate,
         expected,
+        tare: snapshotTare,
+        min_net: snapshotMinNet,
+        max_net: snapshotMaxNet,
         started_at: startedAt,
         started_by: auth.user.username,
         closed_at: null,
         closed_by: null,
       })
       .select(
-        'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+        'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
       )
       .single();
 

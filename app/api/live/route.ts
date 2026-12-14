@@ -45,7 +45,7 @@ export async function GET() {
     supabase
       .from('deliveries')
       .select(
-        'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+        'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
       )
       .is('closed_at', null)
       .order('started_at', { ascending: false })
