@@ -2,18 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity,
-  ArrowRight,
   BarChart3,
   Check,
-  Clock3,
   Eye,
   LayoutDashboard,
   LogOut,
   PackageCheck,
   Plus,
   Settings2,
-  ShieldCheck,
   TriangleAlert,
   Truck,
 } from 'lucide-react'
@@ -23,7 +19,6 @@ import { LoginScreen } from '@/components/cratetrack/login-screen'
 import { ReportsView } from '@/components/cratetrack/reports-view'
 import { SettingsView } from '@/components/cratetrack/settings-view'
 import { VoidModal } from '@/components/cratetrack/void-modal'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -597,17 +592,12 @@ export default function CrateTrack() {
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card px-6 py-5 shadow-xs">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0b1120] text-[#34d399]">
-            <PackageCheck size={20} />
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-xs">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-[#0b1120] text-[#34d399]">
+            <PackageCheck className="size-4" />
           </div>
-          <div>
-            <div className="text-sm font-semibold text-foreground">
-              CrateTrack
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Verifying session&hellip;
-            </div>
+          <div className="text-sm font-medium text-foreground">
+            Verifying session&hellip;
           </div>
         </div>
       </div>
@@ -634,13 +624,12 @@ export default function CrateTrack() {
       : 'Settings'
 
   const initials = getInitials(user)
-  const isSimulatorActive = isOperator && inputMode === 'simulator'
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Desktop Obsidian Navigation Rail */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-60 md:flex-col md:border-r md:border-slate-800 md:bg-[#0b1120] md:text-slate-200">
-        <div className="flex h-14 items-center border-b border-slate-800/80 px-4">
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-56 md:flex-col md:border-r md:border-slate-800 md:bg-[#0b1120] md:text-slate-200">
+        <div className="flex h-13 items-center border-b border-slate-800/80 px-4">
           <a
             href="#workspace"
             onClick={(event) => {
@@ -649,8 +638,8 @@ export default function CrateTrack() {
             }}
             className="flex items-center gap-2.5 text-white no-underline"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
-              <PackageCheck size={16} strokeWidth={1.9} />
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
+              <PackageCheck className="size-4" strokeWidth={2} />
             </span>
             <span className="text-[15px] font-semibold tracking-tight text-white">
               CrateTrack
@@ -658,82 +647,75 @@ export default function CrateTrack() {
           </a>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-5">
-          <div className="mb-2 px-2.5 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-            Workspace
-          </div>
-          <nav className="space-y-1" aria-label="Main navigation">
-            <button
-              type="button"
-              onClick={() => setSection('operator')}
-              className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
-                section === 'operator'
-                  ? 'border-slate-700/80 bg-slate-800/90 text-white'
-                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
-              }`}
-            >
-              {isSupervisor ? (
-                <Eye
-                  size={16}
-                  className={section === 'operator' ? 'text-[#34d399]' : ''}
-                />
-              ) : (
-                <LayoutDashboard
-                  size={16}
-                  className={section === 'operator' ? 'text-[#34d399]' : ''}
-                />
-              )}
-              <span>{primaryTabLabel}</span>
-              {section === 'operator' && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSection('reports')}
-              className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
-                section === 'reports'
-                  ? 'border-slate-700/80 bg-slate-800/90 text-white'
-                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
-              }`}
-            >
-              <BarChart3
-                size={16}
-                className={section === 'reports' ? 'text-[#34d399]' : ''}
-              />
-              <span>Reports</span>
-              {section === 'reports' && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-              )}
-            </button>
-
-            {isSupervisor && (
-              <button
-                type="button"
-                onClick={() => setSection('settings')}
-                className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
-                  section === 'settings'
-                    ? 'border-slate-700/80 bg-slate-800/90 text-white'
-                    : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+        <nav
+          className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4"
+          aria-label="Main navigation"
+        >
+          <button
+            type="button"
+            onClick={() => setSection('operator')}
+            className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+              section === 'operator'
+                ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+            }`}
+          >
+            {isSupervisor ? (
+              <Eye
+                className={`size-4 shrink-0 ${
+                  section === 'operator' ? 'text-[#34d399]' : ''
                 }`}
-              >
-                <Settings2
-                  size={16}
-                  className={section === 'settings' ? 'text-[#34d399]' : ''}
-                />
-                <span>Settings</span>
-                {section === 'settings' && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                )}
-              </button>
+              />
+            ) : (
+              <LayoutDashboard
+                className={`size-4 shrink-0 ${
+                  section === 'operator' ? 'text-[#34d399]' : ''
+                }`}
+              />
             )}
-          </nav>
-        </div>
+            <span>{primaryTabLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSection('reports')}
+            className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+              section === 'reports'
+                ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+            }`}
+          >
+            <BarChart3
+              className={`size-4 shrink-0 ${
+                section === 'reports' ? 'text-[#34d399]' : ''
+              }`}
+            />
+            <span>Reports</span>
+          </button>
+
+          {isSupervisor && (
+            <button
+              type="button"
+              onClick={() => setSection('settings')}
+              className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+                section === 'settings'
+                  ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+              }`}
+            >
+              <Settings2
+                className={`size-4 shrink-0 ${
+                  section === 'settings' ? 'text-[#34d399]' : ''
+                }`}
+              />
+              <span>Settings</span>
+            </button>
+          )}
+        </nav>
 
         <div className="border-t border-slate-800/80 p-3">
-          <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 font-mono text-xs font-semibold text-slate-100">
+          <div className="flex items-center gap-2.5 px-1.5 py-1">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 font-mono text-[11px] font-semibold text-slate-100">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -751,9 +733,9 @@ export default function CrateTrack() {
             variant="ghost"
             size="sm"
             onClick={() => void handleLogout()}
-            className="mt-1.5 w-full justify-start text-slate-400 hover:bg-slate-800/80 hover:text-white"
+            className="mt-1.5 w-full justify-start px-2 text-slate-400 hover:bg-slate-800/80 hover:text-white"
           >
-            <LogOut size={14} />
+            <LogOut className="size-3.5" />
             <span>Sign out</span>
           </Button>
         </div>
@@ -761,7 +743,7 @@ export default function CrateTrack() {
 
       {/* Mobile Header + Navigation */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0b1120] text-slate-100 md:hidden">
-        <div className="flex h-13 items-center justify-between px-4">
+        <div className="flex h-12 items-center justify-between px-4">
           <a
             href="#workspace"
             onClick={(event) => {
@@ -770,8 +752,8 @@ export default function CrateTrack() {
             }}
             className="flex items-center gap-2 text-white no-underline"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
-              <PackageCheck size={15} />
+            <span className="flex size-7 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
+              <PackageCheck className="size-3.5" strokeWidth={2} />
             </span>
             <span className="text-sm font-semibold tracking-tight">
               CrateTrack
@@ -779,13 +761,7 @@ export default function CrateTrack() {
           </a>
 
           <div className="flex items-center gap-2">
-            <span
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
-                isSupervisor
-                  ? 'border-blue-500/30 bg-blue-500/15 text-blue-300'
-                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-              }`}
-            >
+            <span className="font-mono text-[11px] text-slate-400">
               {user.role}
             </span>
             <Button
@@ -796,13 +772,13 @@ export default function CrateTrack() {
               onClick={() => void handleLogout()}
               className="text-slate-400 hover:bg-slate-800 hover:text-white"
             >
-              <LogOut size={14} />
+              <LogOut className="size-4" />
             </Button>
           </div>
         </div>
 
         <nav
-          className="flex items-center gap-1 border-t border-slate-800/80 px-3 py-2"
+          className="flex items-center gap-1 border-t border-slate-800/80 px-3 py-1.5"
           aria-label="Mobile navigation"
         >
           <button
@@ -814,7 +790,11 @@ export default function CrateTrack() {
                 : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            {isSupervisor ? <Eye size={14} /> : <LayoutDashboard size={14} />}
+            {isSupervisor ? (
+              <Eye className="size-3.5" />
+            ) : (
+              <LayoutDashboard className="size-3.5" />
+            )}
             <span>{primaryTabLabel}</span>
           </button>
 
@@ -827,7 +807,7 @@ export default function CrateTrack() {
                 : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            <BarChart3 size={14} />
+            <BarChart3 className="size-3.5" />
             <span>Reports</span>
           </button>
 
@@ -841,70 +821,35 @@ export default function CrateTrack() {
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <Settings2 size={14} />
+              <Settings2 className="size-3.5" />
               <span>Settings</span>
             </button>
           )}
         </nav>
       </header>
 
-      {/* Main Content Shell */}
-      <main className="flex min-h-screen flex-col md:pl-60">
-        <header className="sticky top-0 z-20 hidden h-14 items-center justify-between border-b border-border bg-card/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-card/85 md:flex lg:px-8">
+      {/* Main Workspace */}
+      <main className="flex min-h-screen flex-col md:pl-56">
+        <header className="sticky top-0 z-20 hidden h-13 items-center justify-between border-b border-border bg-card/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-card/85 md:flex lg:px-8">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>Operations</span>
             <span className="text-slate-300">/</span>
-            <strong className="font-semibold text-foreground">
+            <span className="font-medium text-foreground">
               {currentBreadcrumb}
-            </strong>
+            </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-muted-foreground">
-              <Clock3 size={14} />
-              <span>
-                {now ? `${todayLabel} \u00B7 ${localTimeLabel}` : '\u2014'}
-              </span>
-            </span>
-
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-xs font-medium text-foreground">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isSimulatorActive ? 'bg-amber-500' : 'bg-emerald-500'
-                }`}
-              />
-              <span>
-                {isSimulatorActive ? 'Simulator Fallback' : 'Live K230 OCR'}
-              </span>
-            </span>
-
-            <Badge
-              variant={isSupervisor ? 'info' : 'success'}
-              className="text-[10px] tracking-wider uppercase"
-            >
-              {user.role}
-            </Badge>
-          </div>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {now ? `${todayLabel} \u00B7 ${localTimeLabel}` : '\u2014'}
+          </span>
         </header>
 
         {/* Mobile Status Bar */}
         <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2 text-xs md:hidden">
           <span className="font-medium text-foreground">{currentBreadcrumb}</span>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/70 px-2 py-0.5 text-[11px] font-medium text-foreground">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isSimulatorActive ? 'bg-amber-500' : 'bg-emerald-500'
-                }`}
-              />
-              <span>
-                {isSimulatorActive ? 'Simulator' : 'Live K230 OCR'}
-              </span>
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-              {localTimeLabel}
-            </span>
-          </div>
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            {localTimeLabel}
+          </span>
         </div>
 
         <div className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
@@ -913,58 +858,43 @@ export default function CrateTrack() {
               className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
               role="alert"
             >
-              <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               <span>{liveError}</span>
             </div>
           )}
 
           {section === 'operator' && (
             <>
-              <div className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              <div className="mb-5">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">
                   {isSupervisor ? 'Live Dock Monitor' : 'Dock Operations'}
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {isSupervisor
-                    ? 'Read-only real-time dock feed synced from the weighing station and cloud database.'
-                    : 'Start a delivery session and capture crate weights via K230 OCR or simulator fallback.'}
-                </p>
               </div>
 
               {!activeDelivery ? (
                 isOperator ? (
                   <section className="mb-5 rounded-xl border border-border bg-card p-5 shadow-xs">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
-                        <Truck size={18} />
-                      </div>
-                      <div>
-                        <h2 className="text-sm font-semibold text-foreground">
-                          Start a delivery
-                        </h2>
-                        <p className="text-xs text-muted-foreground">
-                          Enter supplier, vehicle plate, and expected crate
-                          count to open a weighing session.
-                        </p>
-                      </div>
+                    <div className="mb-4">
+                      <h2 className="text-sm font-semibold text-foreground">
+                        New delivery
+                      </h2>
                     </div>
 
                     <form
                       onSubmit={handleStartDelivery}
-                      className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_0.85fr_auto] lg:items-end"
+                      className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_0.8fr_auto] lg:items-end"
                     >
                       <div className="space-y-1.5">
                         <label
                           htmlFor="delivery-supplier"
                           className="block text-xs font-medium text-foreground"
                         >
-                          Supplier name
+                          Supplier
                         </label>
                         <Input
                           id="delivery-supplier"
                           required
                           placeholder="e.g. Metro Logistics Corp."
-                          className="bg-card"
                           value={supplier}
                           onChange={(e) => setSupplier(e.target.value)}
                           disabled={startingDelivery}
@@ -982,7 +912,7 @@ export default function CrateTrack() {
                           id="delivery-plate"
                           required
                           placeholder="e.g. KCA 482D"
-                          className="bg-card font-mono uppercase"
+                          className="font-mono uppercase"
                           value={plate}
                           onChange={(e) => setPlate(e.target.value)}
                           disabled={startingDelivery}
@@ -996,22 +926,17 @@ export default function CrateTrack() {
                         >
                           Expected crates
                         </label>
-                        <div className="relative">
-                          <Input
-                            id="delivery-expected"
-                            required
-                            min={1}
-                            max={10000}
-                            type="number"
-                            className="bg-card pr-14 font-mono tabular-nums"
-                            value={expected}
-                            onChange={(e) => setExpected(e.target.value)}
-                            disabled={startingDelivery}
-                          />
-                          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">
-                            crates
-                          </span>
-                        </div>
+                        <Input
+                          id="delivery-expected"
+                          required
+                          min={1}
+                          max={10000}
+                          type="number"
+                          className="font-mono tabular-nums"
+                          value={expected}
+                          onChange={(e) => setExpected(e.target.value)}
+                          disabled={startingDelivery}
+                        />
                       </div>
 
                       <Button
@@ -1019,71 +944,54 @@ export default function CrateTrack() {
                         disabled={startingDelivery}
                         className="w-full lg:w-auto"
                       >
-                        <Plus size={16} />
+                        <Plus className="size-4" />
                         {startingDelivery ? 'Starting\u2026' : 'Start delivery'}
                       </Button>
                     </form>
                   </section>
                 ) : (
-                  <section className="mb-5 flex items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-card px-5 py-6">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
-                      <Eye size={18} />
-                    </div>
+                  <section className="mb-5 flex items-center justify-between rounded-xl border border-dashed border-border bg-card px-5 py-4">
                     <div>
-                      <strong className="block text-sm font-semibold text-foreground">
+                      <div className="text-sm font-medium text-foreground">
                         No active delivery at the dock
-                      </strong>
+                      </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        Monitoring mode is read-only. Waiting for a Dock
-                        Operator to start a new delivery.
+                        Waiting for an operator to open a delivery session.
                       </p>
                     </div>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Read-only
+                    </span>
                   </section>
                 )
               ) : (
-                <section className="mb-5 flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-3.5 sm:items-center">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
-                      <Activity size={19} />
+                <section className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="truncate text-base font-semibold tracking-tight text-foreground">
+                      {activeDelivery.supplier}
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] text-emerald-700 uppercase">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                          Active delivery
-                        </span>
-                        <Badge
-                          variant="outline"
-                          className="font-mono text-[11px] font-semibold"
-                        >
-                          {activeDelivery.id}
-                        </Badge>
-                      </div>
-                      <div className="mt-1 truncate text-base font-semibold tracking-tight text-foreground">
-                        {activeDelivery.supplier}
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1 font-mono font-medium text-foreground">
-                          <Truck size={13} className="text-muted-foreground" />
-                          {activeDelivery.plate}
-                        </span>
-                        <span>&middot;</span>
-                        <span>Started by {activeDelivery.startedBy}</span>
-                      </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                      <span className="font-mono font-medium text-foreground">
+                        {activeDelivery.id}
+                      </span>
+                      <span>&middot;</span>
+                      <span className="inline-flex items-center gap-1 font-mono">
+                        <Truck className="size-3.5 text-muted-foreground" />
+                        {activeDelivery.plate}
+                      </span>
+                      <span>&middot;</span>
+                      <span>Started by {activeDelivery.startedBy}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 border-t border-border pt-3 sm:border-t-0 sm:pt-0">
-                    <div className="sm:border-l sm:border-border sm:pl-6">
-                      <div className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                  <div className="flex items-center justify-between gap-4 border-t border-border pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                    <div className="sm:border-l sm:border-border sm:pl-5">
+                      <div className="font-mono text-lg font-semibold tracking-tight text-foreground tabular-nums">
                         {validActiveCratesCount}
-                        <span className="text-sm font-normal text-muted-foreground">
+                        <span className="text-xs font-normal text-muted-foreground">
                           {' '}
-                          / {activeDelivery.expected}
+                          / {activeDelivery.expected} crates
                         </span>
-                      </div>
-                      <div className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-                        Crates weighed
                       </div>
                     </div>
 
@@ -1091,12 +999,12 @@ export default function CrateTrack() {
                       <Button
                         type="button"
                         variant="outline"
+                        size="sm"
                         disabled={closingDelivery}
                         onClick={() => void handleCloseDelivery()}
-                        className="ml-auto hover:border-red-300 hover:bg-red-50 hover:text-red-700 sm:ml-2"
+                        className="hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                       >
                         {closingDelivery ? 'Closing\u2026' : 'Close delivery'}
-                        <ArrowRight size={15} />
                       </Button>
                     )}
                   </div>
@@ -1136,45 +1044,6 @@ export default function CrateTrack() {
                   }}
                 />
               </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-xs">
-                <div className="flex items-center gap-2.5 text-muted-foreground">
-                  <ShieldCheck
-                    size={16}
-                    className="shrink-0 text-emerald-700"
-                  />
-                  <span>
-                    <strong className="font-semibold text-foreground">
-                      Weight thresholds:
-                    </strong>{' '}
-                    Net range{' '}
-                    <span className="font-mono font-medium text-foreground tabular-nums">
-                      {settings.minNet}&ndash;{settings.maxNet} kg
-                    </span>{' '}
-                    &middot; Tare deduction{' '}
-                    <span className="font-mono font-medium text-foreground tabular-nums">
-                      {settings.tare.toFixed(2)} kg
-                    </span>
-                  </span>
-                </div>
-
-                {isSupervisor ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSection('settings')}
-                    className="text-primary hover:bg-emerald-50 hover:text-primary"
-                  >
-                    Adjust settings
-                    <ArrowRight size={14} />
-                  </Button>
-                ) : (
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Managed by Shift Supervisor
-                  </span>
-                )}
-              </div>
             </>
           )}
 
@@ -1198,21 +1067,14 @@ export default function CrateTrack() {
             />
           )}
         </div>
-
-        <footer className="mt-auto border-t border-border bg-card/60 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>&copy; 2026 CrateTrack Operations</span>
-            <span>Cloud synced &middot; Supabase audit log</span>
-          </div>
-        </footer>
       </main>
 
       {toast && (
         <div
-          className="fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-lg"
+          className="fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs font-medium text-white shadow-lg"
           role="status"
         >
-          <Check size={15} className="shrink-0 text-emerald-400" />
+          <Check className="size-4 shrink-0 text-emerald-400" />
           <span>{toast}</span>
         </div>
       )}
