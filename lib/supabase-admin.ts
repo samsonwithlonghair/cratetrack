@@ -31,6 +31,9 @@ export type DbDeliveryRow = {
   supplier: string;
   plate: string;
   expected: number | string;
+  tare: number | string | null;
+  min_net: number | string | null;
+  max_net: number | string | null;
   started_at: string;
   started_by: string;
   closed_at: string | null;
@@ -53,6 +56,20 @@ export type DbCrateRow = {
 };
 
 let cachedAdminClient: SupabaseClient | null = null;
+
+function parseFiniteNumber(
+  value: number | string | null | undefined,
+  fallback: number
+): number {
+  if (value === null || value === undefined) {
+    return fallback;
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return fallback;
+  }
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+}
 
 export function getSupabaseAdmin(): SupabaseClient {
   if (cachedAdminClient) {
@@ -114,6 +131,9 @@ export function mapDeliveryRow(
     supplier: String(row.supplier),
     plate: String(row.plate),
     expected: Number(row.expected),
+    tare: parseFiniteNumber(row.tare, 2.0),
+    minNet: parseFiniteNumber(row.min_net, 15.0),
+    maxNet: parseFiniteNumber(row.max_net, 25.0),
     startedAt: String(row.started_at),
     startedBy: String(row.started_by),
     closedAt: row.closed_at ? String(row.closed_at) : null,

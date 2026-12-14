@@ -30,6 +30,9 @@ export type Delivery = {
   supplier: string;
   plate: string;
   expected: number;
+  tare: number;
+  minNet: number;
+  maxNet: number;
   startedAt: string;
   startedBy: string;
   closedAt: string | null;

@@ -34,7 +34,7 @@ export async function POST(
   const { data: existingRowData, error: fetchError } = await supabase
     .from('deliveries')
     .select(
-      'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+      'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
     )
     .eq('id', deliveryId)
     .maybeSingle();
@@ -72,7 +72,7 @@ export async function POST(
     .eq('id', deliveryId)
     .is('closed_at', null)
     .select(
-      'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+      'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
     )
     .maybeSingle();
 

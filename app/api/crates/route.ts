@@ -4,16 +4,28 @@ import {
   DbCrateRow,
   DbDeliveryRow,
   DbScaleTelemetryRow,
-  DbSettingsRow,
   getSupabaseAdmin,
   mapCrateRow,
-  mapSettingsRow,
 } from '../../../lib/supabase-admin';
-import type { CrateSource, CrateStatus, Settings } from '../../../lib/types';
+import type { CrateSource, CrateStatus } from '../../../lib/types';
 
 export const runtime = 'nodejs';
 
 const CRATE_CODE_REGEX = /^CR-\d{4}$/;
+
+function parseSnapshotThreshold(
+  value: number | string | null | undefined,
+  fallback: number
+): number {
+  if (value === null || value === undefined) {
+    return fallback;
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return fallback;
+  }
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+}
 
 export async function POST(req: NextRequest) {
   const auth = await requireRole(['operator']);
@@ -81,7 +93,7 @@ export async function POST(req: NextRequest) {
   const { data: deliveryRowData, error: deliveryError } = await supabase
     .from('deliveries')
     .select(
-      'id, supplier, plate, expected, started_at, started_by, closed_at, closed_by'
+      'id, supplier, plate, expected, tare, min_net, max_net, started_at, started_by, closed_at, closed_by'
     )
     .eq('id', deliveryId)
     .maybeSingle();
@@ -260,37 +272,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { data: settingsRowData, error: settingsError } = await supabase
-    .from('settings')
-    .select('id, tare, min_net, max_net, updated_at, updated_by')
-    .eq('id', 1)
-    .maybeSingle();
-
-  if (settingsError) {
-    return NextResponse.json(
-      { error: 'Failed to load weighing settings.' },
-      { status: 500, headers: { 'Cache-Control': 'no-store' } }
-    );
-  }
-
   const nowIso = new Date(nowMs).toISOString();
-  const settings: Settings = settingsRowData
-    ? mapSettingsRow(settingsRowData as DbSettingsRow)
-    : {
-        tare: 2.0,
-        minNet: 15.0,
-        maxNet: 25.0,
-        updatedAt: nowIso,
-        updatedBy: 'system',
-      };
+  const deliveryTare = parseSnapshotThreshold(deliveryRow.tare, 2.0);
+  const deliveryMinNet = parseSnapshotThreshold(deliveryRow.min_net, 15.0);
+  const deliveryMaxNet = parseSnapshotThreshold(deliveryRow.max_net, 25.0);
 
-  const rawNet = Number((authoritativeGross - settings.tare).toFixed(2));
+  const rawNet = Number((authoritativeGross - deliveryTare).toFixed(2));
   const net = rawNet === 0 ? 0 : rawNet;
 
   let status: CrateStatus = 'ok';
-  if (net < settings.minNet) {
+  if (net < deliveryMinNet) {
     status = 'underweight';
-  } else if (net > settings.maxNet) {
+  } else if (net > deliveryMaxNet) {
     status = 'overweight';
   }
 

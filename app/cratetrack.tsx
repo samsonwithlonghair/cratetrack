@@ -305,6 +305,18 @@ export default function CrateTrack() {
 
   const activeDelivery = liveState?.activeDelivery ?? null
   const settings = liveState?.settings ?? DEFAULT_SETTINGS
+  const dockSettings = useMemo<Settings>(() => {
+    if (!activeDelivery) {
+      return settings
+    }
+    return {
+      ...settings,
+      tare: activeDelivery.tare,
+      minNet: activeDelivery.minNet,
+      maxNet: activeDelivery.maxNet,
+    }
+  }, [activeDelivery, settings])
+
   const telemetry = liveState?.telemetry ?? {
     rawText: '',
     crateCode: null,
@@ -543,7 +555,7 @@ export default function CrateTrack() {
       crateCode: code,
       weight: parsedWeight,
       bad,
-      settings,
+      settings: dockSettings,
     })
   }
 
@@ -1042,7 +1054,7 @@ export default function CrateTrack() {
                   telemetry={telemetry}
                   serverNow={liveState?.serverNow ?? ''}
                   activeDelivery={activeDelivery}
-                  settings={settings}
+                  settings={dockSettings}
                   isRecordingOcr={isRecordingOcr}
                   simReading={simReading}
                   simSettled={simSettled}
