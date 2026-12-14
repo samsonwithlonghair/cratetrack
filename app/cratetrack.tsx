@@ -13,6 +13,7 @@ import {
   TriangleAlert,
   Truck,
 } from 'lucide-react'
+import { CloseDeliveryModal } from '@/components/cratetrack/close-delivery-modal'
 import { CrateListCard } from '@/components/cratetrack/crate-list-card'
 import { LiveWeighCard } from '@/components/cratetrack/live-weigh-card'
 import { LoginScreen } from '@/components/cratetrack/login-screen'
@@ -69,6 +70,8 @@ export default function CrateTrack() {
   const [expected, setExpected] = useState('30')
   const [startingDelivery, setStartingDelivery] = useState(false)
   const [closingDelivery, setClosingDelivery] = useState(false)
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false)
+  const [closeError, setCloseError] = useState('')
 
   const [isRecordingOcr, setIsRecordingOcr] = useState(false)
 
@@ -105,6 +108,9 @@ export default function CrateTrack() {
     setUser(null)
     setLiveState(null)
     setVoidTarget(null)
+    setVoidError('')
+    setCloseConfirmOpen(false)
+    setCloseError('')
     setSection('operator')
     setInputMode('ocr')
     setIsSimBusy(false)
@@ -180,6 +186,13 @@ export default function CrateTrack() {
     activeDeliveryIdRef.current = liveState?.activeDelivery?.id ?? null
     activeCratesRef.current = liveState?.activeDelivery?.crates ?? []
   }, [liveState?.activeDelivery?.id, liveState?.activeDelivery?.crates])
+
+  useEffect(() => {
+    if (!liveState?.activeDelivery) {
+      setCloseConfirmOpen(false)
+      setCloseError('')
+    }
+  }, [liveState?.activeDelivery])
 
   useEffect(() => {
     const adapter = new SimulatorScaleAdapter()
@@ -423,6 +436,9 @@ export default function CrateTrack() {
     setSection('operator')
     setInputMode('ocr')
     setVoidTarget(null)
+    setVoidError('')
+    setCloseConfirmOpen(false)
+    setCloseError('')
     setAuthNotice(null)
   }
 
@@ -475,10 +491,14 @@ export default function CrateTrack() {
     }
 
     setClosingDelivery(true)
+    setCloseError('')
     try {
       const closed = await apiClient.closeDelivery(activeDelivery.id)
       setLiveState((prev) => (prev ? { ...prev, activeDelivery: null } : prev))
       setVoidTarget(null)
+      setVoidError('')
+      setCloseConfirmOpen(false)
+      setCloseError('')
       setToast(`Delivery ${closed.id} closed`)
       void refreshLive()
     } catch (err) {
@@ -486,7 +506,7 @@ export default function CrateTrack() {
         handleUnauthorized()
         return
       }
-      setToast(
+      setCloseError(
         err instanceof ApiError ? err.message : 'Failed to close delivery.'
       )
     } finally {
@@ -1001,7 +1021,10 @@ export default function CrateTrack() {
                         variant="outline"
                         size="sm"
                         disabled={closingDelivery}
-                        onClick={() => void handleCloseDelivery()}
+                        onClick={() => {
+                          setCloseError('')
+                          setCloseConfirmOpen(true)
+                        }}
                         className="hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                       >
                         {closingDelivery ? 'Closing\u2026' : 'Close delivery'}
@@ -1080,18 +1103,35 @@ export default function CrateTrack() {
       )}
 
       {isOperator && (
-        <VoidModal
-          crate={voidTarget}
-          submitting={voidSubmitting}
-          error={voidError}
-          onCancel={() => {
-            if (!voidSubmitting) {
-              setVoidTarget(null)
-              setVoidError('')
+        <>
+          <VoidModal
+            crate={voidTarget}
+            submitting={voidSubmitting}
+            error={voidError}
+            onCancel={() => {
+              if (!voidSubmitting) {
+                setVoidTarget(null)
+                setVoidError('')
+              }
+            }}
+            onConfirm={(crateId, reason) =>
+              void handleConfirmVoid(crateId, reason)
             }
-          }}
-          onConfirm={(crateId, reason) => void handleConfirmVoid(crateId, reason)}
-        />
+          />
+          <CloseDeliveryModal
+            open={closeConfirmOpen}
+            delivery={activeDelivery}
+            submitting={closingDelivery}
+            error={closeError}
+            onCancel={() => {
+              if (!closingDelivery) {
+                setCloseConfirmOpen(false)
+                setCloseError('')
+              }
+            }}
+            onConfirm={() => void handleCloseDelivery()}
+          />
+        </>
       )}
     </div>
   )
