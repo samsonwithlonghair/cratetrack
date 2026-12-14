@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { TriangleAlert, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import type { Crate } from '@/lib/types'
 
 type VoidModalProps = {
@@ -25,6 +26,17 @@ export function VoidModal({
     setReason('')
   }, [crate?.id])
 
+  useEffect(() => {
+    if (!crate) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) {
+        onCancel()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [crate, submitting, onCancel])
+
   if (!crate) return null
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -35,7 +47,7 @@ export function VoidModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget && !submitting) {
@@ -44,38 +56,74 @@ export function VoidModal({
       }}
     >
       <section
-        className="void-modal"
+        className="w-full max-w-[440px] rounded-xl border border-border bg-card p-6 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="void-title"
       >
-        <div className="modal-icon">
-          <X size={20} />
-        </div>
-        <h2 id="void-title">Void crate {crate.crateCode}?</h2>
-        <p>
-          Net weight <b>{crate.net.toFixed(2)} kg</b> (Gross{' '}
-          <b>{crate.gross.toFixed(2)} kg</b>) will stay in the immutable cloud
-          audit log but be excluded from delivery totals.
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2
+              id="void-title"
+              className="text-base font-semibold tracking-tight text-foreground"
+            >
+              Void crate{' '}
+              <span className="font-mono">{crate.crateCode}</span>?
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Net weight{' '}
+              <span className="font-mono font-semibold text-foreground tabular-nums">
+                {crate.net.toFixed(2)} kg
+              </span>{' '}
+              (Gross{' '}
+              <span className="font-mono font-semibold text-foreground tabular-nums">
+                {crate.gross.toFixed(2)} kg
+              </span>
+              ) remains in the immutable cloud audit log and is excluded from
+              delivery totals.
+            </p>
+          </div>
 
-        <div className="void-clear-tip">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            disabled={submitting}
+            onClick={onCancel}
+            aria-label="Close void modal"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
           <strong>Re-weigh reminder:</strong> Clear this crate off the scale
-          until the reading returns to <b>0.00 kg</b> before placing it back to
-          re-weigh <b>{crate.crateCode}</b>.
+          until the reading returns to{' '}
+          <span className="font-mono font-semibold tabular-nums">0.00 kg</span>{' '}
+          before placing it back to re-weigh{' '}
+          <span className="font-mono font-semibold">{crate.crateCode}</span>.
         </div>
 
         {error && (
-          <div className="error-banner" role="alert">
-            <TriangleAlert size={15} />
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <label>
-            Reason for voiding
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="void-reason"
+              className="block text-xs font-medium text-foreground"
+            >
+              Reason for voiding
+            </label>
             <textarea
+              id="void-reason"
               autoFocus
               required
               maxLength={500}
@@ -83,24 +131,26 @@ export function VoidModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Crate label mismatch or lifted before settling"
+              className="min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50"
             />
-          </label>
-          <div className="modal-actions">
-            <button
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <Button
               type="button"
+              variant="outline"
               disabled={submitting}
               onClick={onCancel}
-              className="secondary-button"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant="destructive"
               disabled={!reason.trim() || submitting}
-              className="danger-button"
             >
               {submitting ? 'Voiding\u2026' : 'Void crate'}
-            </button>
+            </Button>
           </div>
         </form>
       </section>
