@@ -2,19 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity,
-  ArrowRight,
   BarChart3,
   Check,
-  CircleHelp,
-  Clock3,
   Eye,
   LayoutDashboard,
   LogOut,
   PackageCheck,
   Plus,
   Settings2,
-  ShieldCheck,
   TriangleAlert,
   Truck,
 } from 'lucide-react'
@@ -24,6 +19,8 @@ import { LoginScreen } from '@/components/cratetrack/login-screen'
 import { ReportsView } from '@/components/cratetrack/reports-view'
 import { SettingsView } from '@/components/cratetrack/settings-view'
 import { VoidModal } from '@/components/cratetrack/void-modal'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   ApiError,
   apiClient,
@@ -55,14 +52,6 @@ function getInitials(user: AuthUser): string {
     return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase()
   }
   return user.username.slice(0, 2).toUpperCase()
-}
-
-function getGreeting(now: Date | null): string {
-  if (!now) return 'Welcome'
-  const hour = now.getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
 }
 
 export default function CrateTrack() {
@@ -602,14 +591,13 @@ export default function CrateTrack() {
 
   if (!authChecked) {
     return (
-      <div className="loading-screen">
-        <div className="loading-card">
-          <div className="login-brand-mark">
-            <PackageCheck size={20} />
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-xs">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-[#0b1120] text-[#34d399]">
+            <PackageCheck className="size-4" />
           </div>
-          <div>
-            <strong>CrateTrack</strong>
-            <small>Verifying session&hellip;</small>
+          <div className="text-sm font-medium text-foreground">
+            Verifying session&hellip;
           </div>
         </div>
       </div>
@@ -638,301 +626,392 @@ export default function CrateTrack() {
   const initials = getInitials(user)
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <a
-          className="brand"
-          href="#workspace"
-          onClick={(event) => {
-            event.preventDefault()
-            setSection('operator')
-          }}
-        >
-          <span className="brand-mark">
-            <PackageCheck size={20} strokeWidth={1.8} />
-          </span>
-          <span>
-            crate<span className="brand-light">track</span>
-            <small>WEIGHING OPERATIONS</small>
-          </span>
-        </a>
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Desktop Obsidian Navigation Rail */}
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-56 md:flex-col md:border-r md:border-slate-800 md:bg-[#0b1120] md:text-slate-200">
+        <div className="flex h-13 items-center border-b border-slate-800/80 px-4">
+          <a
+            href="#workspace"
+            onClick={(event) => {
+              event.preventDefault()
+              setSection('operator')
+            }}
+            className="flex items-center gap-2.5 text-white no-underline"
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
+              <PackageCheck className="size-4" strokeWidth={2} />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight text-white">
+              CrateTrack
+            </span>
+          </a>
+        </div>
 
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list" aria-label="Main navigation">
+        <nav
+          className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4"
+          aria-label="Main navigation"
+        >
           <button
             type="button"
-            className={`nav-item ${section === 'operator' ? 'active' : ''}`}
             onClick={() => setSection('operator')}
+            className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+              section === 'operator'
+                ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+            }`}
           >
-            {isSupervisor ? <Eye size={18} /> : <LayoutDashboard size={18} />}
-            {primaryTabLabel}
-            {section === 'operator' && <span className="nav-dot" />}
+            {isSupervisor ? (
+              <Eye
+                className={`size-4 shrink-0 ${
+                  section === 'operator' ? 'text-[#34d399]' : ''
+                }`}
+              />
+            ) : (
+              <LayoutDashboard
+                className={`size-4 shrink-0 ${
+                  section === 'operator' ? 'text-[#34d399]' : ''
+                }`}
+              />
+            )}
+            <span>{primaryTabLabel}</span>
           </button>
 
           <button
             type="button"
-            className={`nav-item ${section === 'reports' ? 'active' : ''}`}
             onClick={() => setSection('reports')}
+            className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+              section === 'reports'
+                ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+            }`}
           >
-            <BarChart3 size={18} />
-            Reports
-            {section === 'reports' && <span className="nav-dot" />}
+            <BarChart3
+              className={`size-4 shrink-0 ${
+                section === 'reports' ? 'text-[#34d399]' : ''
+              }`}
+            />
+            <span>Reports</span>
           </button>
 
           {isSupervisor && (
             <button
               type="button"
-              className={`nav-item ${section === 'settings' ? 'active' : ''}`}
               onClick={() => setSection('settings')}
+              className={`flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+                section === 'settings'
+                  ? 'border-slate-700/80 bg-slate-800/90 text-white'
+                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+              }`}
             >
-              <Settings2 size={18} />
-              Settings
-              {section === 'settings' && <span className="nav-dot" />}
+              <Settings2
+                className={`size-4 shrink-0 ${
+                  section === 'settings' ? 'text-[#34d399]' : ''
+                }`}
+              />
+              <span>Settings</span>
             </button>
           )}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">
-              <CircleHelp size={17} />
+        <div className="border-t border-slate-800/80 p-3">
+          <div className="flex items-center gap-2.5 px-1.5 py-1">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 font-mono text-[11px] font-semibold text-slate-100">
+              {initials}
             </div>
-            <strong>Weighing checklist</strong>
-            <p>
-              Keep Crate ID (CR-0000) and scale LCD unobstructed for 2.0s settle
-              auto-record.
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                setToast(
-                  isOperator
-                    ? 'Voided crates require clearing scale to 0.00 kg before re-weighing.'
-                    : 'Supervisors monitor live dock activity, audit Reports, and manage Settings.'
-                )
-              }
-            >
-              Quick tip <ArrowRight size={14} />
-            </button>
-          </div>
-
-          <div className="user-mini">
-            <div className="avatar">{initials}</div>
-            <div>
-              <strong>{user.displayName}</strong>
-              <small>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-xs font-medium text-slate-100">
+                {user.displayName}
+              </div>
+              <div className="truncate font-mono text-[11px] text-slate-400">
                 @{user.username} &middot; {user.role}
-              </small>
+              </div>
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
-            className="logout-sidebar-btn"
+            variant="ghost"
+            size="sm"
             onClick={() => void handleLogout()}
+            className="mt-1.5 w-full justify-start px-2 text-slate-400 hover:bg-slate-800/80 hover:text-white"
           >
-            <LogOut size={14} />
-            Sign out
-          </button>
+            <LogOut className="size-3.5" />
+            <span>Sign out</span>
+          </Button>
         </div>
       </aside>
 
-      <main className="main-area">
-        <header className="topbar">
-          <div className="crumb">
-            <span>Operations</span>
-            <span className="slash">/</span>
-            <strong>{currentBreadcrumb}</strong>
+      {/* Mobile Header + Navigation */}
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0b1120] text-slate-100 md:hidden">
+        <div className="flex h-12 items-center justify-between px-4">
+          <a
+            href="#workspace"
+            onClick={(event) => {
+              event.preventDefault()
+              setSection('operator')
+            }}
+            className="flex items-center gap-2 text-white no-underline"
+          >
+            <span className="flex size-7 items-center justify-center rounded-md bg-emerald-500/15 text-[#34d399] ring-1 ring-emerald-400/25">
+              <PackageCheck className="size-3.5" strokeWidth={2} />
+            </span>
+            <span className="text-sm font-semibold tracking-tight">
+              CrateTrack
+            </span>
+          </a>
+
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] text-slate-400">
+              {user.role}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Sign out"
+              onClick={() => void handleLogout()}
+              className="text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <LogOut className="size-4" />
+            </Button>
           </div>
+        </div>
 
-          <div className="top-right">
-            <span className="today">
-              <Clock3 size={15} />
-              {todayLabel}
-            </span>
+        <nav
+          className="flex items-center gap-1 border-t border-slate-800/80 px-3 py-1.5"
+          aria-label="Mobile navigation"
+        >
+          <button
+            type="button"
+            onClick={() => setSection('operator')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              section === 'operator'
+                ? 'bg-slate-800 text-white'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            {isSupervisor ? (
+              <Eye className="size-3.5" />
+            ) : (
+              <LayoutDashboard className="size-3.5" />
+            )}
+            <span>{primaryTabLabel}</span>
+          </button>
 
-            <span className="scale-chip">
-              <span className="status-dot" />
-              SCALE INPUT{' '}
-              <b>
-                {isOperator && inputMode === 'simulator'
-                  ? 'Simulator fallback'
-                  : 'K230 OCR Cloud'}
-              </b>
-            </span>
+          <button
+            type="button"
+            onClick={() => setSection('reports')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              section === 'reports'
+                ? 'bg-slate-800 text-white'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            <BarChart3 className="size-3.5" />
+            <span>Reports</span>
+          </button>
 
-            <span className={`role-pill ${user.role}`}>{user.role}</span>
-
+          {isSupervisor && (
             <button
               type="button"
-              className="topbar-logout"
-              onClick={() => void handleLogout()}
-              title="Sign out"
+              onClick={() => setSection('settings')}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                section === 'settings'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
             >
-              <LogOut size={13} />
-              <span>Logout</span>
+              <Settings2 className="size-3.5" />
+              <span>Settings</span>
             </button>
+          )}
+        </nav>
+      </header>
+
+      {/* Main Workspace */}
+      <main className="flex min-h-screen flex-col md:pl-56">
+        <header className="sticky top-0 z-20 hidden h-13 items-center justify-between border-b border-border bg-card/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-card/85 md:flex lg:px-8">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Operations</span>
+            <span className="text-slate-300">/</span>
+            <span className="font-medium text-foreground">
+              {currentBreadcrumb}
+            </span>
           </div>
+
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {now ? `${todayLabel} \u00B7 ${localTimeLabel}` : '\u2014'}
+          </span>
         </header>
 
-        <div className="content-area">
+        {/* Mobile Status Bar */}
+        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2 text-xs md:hidden">
+          <span className="font-medium text-foreground">{currentBreadcrumb}</span>
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            {localTimeLabel}
+          </span>
+        </div>
+
+        <div className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {liveError && section === 'operator' && (
-            <div className="error-banner" role="alert">
-              <TriangleAlert size={15} />
+            <div
+              className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              role="alert"
+            >
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               <span>{liveError}</span>
             </div>
           )}
 
           {section === 'operator' && (
             <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">
-                    {isSupervisor ? 'SUPERVISOR LIVE MONITOR' : 'DELIVERY WORKSPACE'}
-                  </div>
-                  <h1>
-                    {isSupervisor
-                      ? 'Live dock monitor'
-                      : `${getGreeting(now)}, ${user.displayName}`}
-                  </h1>
-                  <p>
-                    {isSupervisor
-                      ? 'Read-only real-time dock feed synced from the weighing station and cloud database.'
-                      : 'Start a delivery and let K230 OCR capture Crate ID + scale weights automatically.'}
-                  </p>
-                </div>
-
-                <div className="heading-date">
-                  <span className="date-icon">
-                    <Clock3 size={16} />
-                  </span>
-                  <div>
-                    <small>LOCAL TIME</small>
-                    <strong>{localTimeLabel}</strong>
-                  </div>
-                </div>
+              <div className="mb-5">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                  {isSupervisor ? 'Live Dock Monitor' : 'Dock Operations'}
+                </h1>
               </div>
 
               {!activeDelivery ? (
                 isOperator ? (
-                  <section className="start-card">
-                    <div className="start-intro">
-                      <div className="start-icon">
-                        <Truck size={22} />
-                      </div>
-                      <div>
-                        <h2>Start a delivery</h2>
-                        <p>
-                          Enter supplier and truck details to begin automated
-                          weighing.
-                        </p>
-                      </div>
-                      <div className="step-pill">
-                        <span>01</span> NEW DELIVERY
-                      </div>
+                  <section className="mb-5 rounded-xl border border-border bg-card p-5 shadow-xs">
+                    <div className="mb-4">
+                      <h2 className="text-sm font-semibold text-foreground">
+                        New delivery
+                      </h2>
                     </div>
 
-                    <form onSubmit={handleStartDelivery} className="delivery-form">
-                      <label>
-                        Supplier name
-                        <input
+                    <form
+                      onSubmit={handleStartDelivery}
+                      className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_0.8fr_auto] lg:items-end"
+                    >
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="delivery-supplier"
+                          className="block text-xs font-medium text-foreground"
+                        >
+                          Supplier
+                        </label>
+                        <Input
+                          id="delivery-supplier"
                           required
                           placeholder="e.g. Metro Logistics Corp."
                           value={supplier}
                           onChange={(e) => setSupplier(e.target.value)}
                           disabled={startingDelivery}
                         />
-                      </label>
-                      <label>
-                        Truck plate
-                        <input
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="delivery-plate"
+                          className="block text-xs font-medium text-foreground"
+                        >
+                          Truck plate
+                        </label>
+                        <Input
+                          id="delivery-plate"
                           required
                           placeholder="e.g. KCA 482D"
+                          className="font-mono uppercase"
                           value={plate}
                           onChange={(e) => setPlate(e.target.value)}
                           disabled={startingDelivery}
                         />
-                      </label>
-                      <label>
-                        Expected crates
-                        <div className="input-suffix">
-                          <input
-                            required
-                            min="1"
-                            max="10000"
-                            type="number"
-                            value={expected}
-                            onChange={(e) => setExpected(e.target.value)}
-                            disabled={startingDelivery}
-                          />
-                          <span>crates</span>
-                        </div>
-                      </label>
-                      <button
-                        className="primary-button start-button"
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="delivery-expected"
+                          className="block text-xs font-medium text-foreground"
+                        >
+                          Expected crates
+                        </label>
+                        <Input
+                          id="delivery-expected"
+                          required
+                          min={1}
+                          max={10000}
+                          type="number"
+                          className="font-mono tabular-nums"
+                          value={expected}
+                          onChange={(e) => setExpected(e.target.value)}
+                          disabled={startingDelivery}
+                        />
+                      </div>
+
+                      <Button
                         type="submit"
                         disabled={startingDelivery}
+                        className="w-full lg:w-auto"
                       >
-                        <Plus size={17} />
+                        <Plus className="size-4" />
                         {startingDelivery ? 'Starting\u2026' : 'Start delivery'}
-                      </button>
+                      </Button>
                     </form>
                   </section>
                 ) : (
-                  <section className="empty-monitor-card">
-                    <div className="start-icon">
-                      <Eye size={20} />
-                    </div>
+                  <section className="mb-5 flex items-center justify-between rounded-xl border border-dashed border-border bg-card px-5 py-4">
                     <div>
-                      <strong>No active delivery at the dock</strong>
-                      <p>
-                        Monitoring mode is read-only. Waiting for a Dock
-                        Operator to start a new delivery.
+                      <div className="text-sm font-medium text-foreground">
+                        No active delivery at the dock
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Waiting for an operator to open a delivery session.
                       </p>
                     </div>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Read-only
+                    </span>
                   </section>
                 )
               ) : (
-                <section className="active-banner">
-                  <div className="live-icon">
-                    <Activity size={20} />
+                <section className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="truncate text-base font-semibold tracking-tight text-foreground">
+                      {activeDelivery.supplier}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                      <span className="font-mono font-medium text-foreground">
+                        {activeDelivery.id}
+                      </span>
+                      <span>&middot;</span>
+                      <span className="inline-flex items-center gap-1 font-mono">
+                        <Truck className="size-3.5 text-muted-foreground" />
+                        {activeDelivery.plate}
+                      </span>
+                      <span>&middot;</span>
+                      <span>Started by {activeDelivery.startedBy}</span>
+                    </div>
                   </div>
-                  <div className="active-details">
-                    <span>
-                      ACTIVE DELIVERY <i className="live-pip" />
-                    </span>
-                    <strong>{activeDelivery.supplier}</strong>
-                    <small>
-                      <Truck size={13} />
-                      {activeDelivery.plate}
-                      <span className="detail-sep">&middot;</span>
-                      {activeDelivery.id}
-                      <span className="detail-sep">&middot;</span>
-                      Started by {activeDelivery.startedBy}
-                    </small>
+
+                  <div className="flex items-center justify-between gap-4 border-t border-border pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                    <div className="sm:border-l sm:border-border sm:pl-5">
+                      <div className="font-mono text-lg font-semibold tracking-tight text-foreground tabular-nums">
+                        {validActiveCratesCount}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {' '}
+                          / {activeDelivery.expected} crates
+                        </span>
+                      </div>
+                    </div>
+
+                    {isOperator && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={closingDelivery}
+                        onClick={() => void handleCloseDelivery()}
+                        className="hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                      >
+                        {closingDelivery ? 'Closing\u2026' : 'Close delivery'}
+                      </Button>
+                    )}
                   </div>
-                  <div className="active-progress">
-                    <strong>
-                      {validActiveCratesCount}
-                      <small> / {activeDelivery.expected}</small>
-                    </strong>
-                    <span>CRATES WEIGHED</span>
-                  </div>
-                  {isOperator && (
-                    <button
-                      type="button"
-                      className="close-delivery"
-                      disabled={closingDelivery}
-                      onClick={() => void handleCloseDelivery()}
-                    >
-                      {closingDelivery ? 'Closing\u2026' : 'Close delivery'}
-                      <ArrowRight size={15} />
-                    </button>
-                  )}
                 </section>
               )}
 
-              <div className="operator-grid">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)]">
                 <LiveWeighCard
                   role={user.role}
                   inputMode={inputMode}
@@ -965,34 +1044,6 @@ export default function CrateTrack() {
                   }}
                 />
               </div>
-
-              <div className="threshold-note">
-                <span className="threshold-icon">
-                  <ShieldCheck size={17} />
-                </span>
-                <div>
-                  <strong>Weight thresholds</strong>
-                  <p>
-                    Net weight range{' '}
-                    <b>
-                      {settings.minNet}&ndash;{settings.maxNet} kg
-                    </b>{' '}
-                    &middot; tare deduction <b>{settings.tare} kg</b>
-                  </p>
-                </div>
-                {isSupervisor ? (
-                  <button
-                    type="button"
-                    onClick={() => setSection('settings')}
-                  >
-                    Adjust settings <ArrowRight size={14} />
-                  </button>
-                ) : (
-                  <span className="threshold-role-note">
-                    Managed by Shift Supervisor
-                  </span>
-                )}
-              </div>
             </>
           )}
 
@@ -1016,17 +1067,15 @@ export default function CrateTrack() {
             />
           )}
         </div>
-
-        <footer className="app-footer">
-          <span>&copy; 2026 CrateTrack Operations</span>
-          <span>Cloud synced &middot; Supabase audit log</span>
-        </footer>
       </main>
 
       {toast && (
-        <div className="toast" role="status">
-          <Check size={16} />
-          {toast}
+        <div
+          className="fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs font-medium text-white shadow-lg"
+          role="status"
+        >
+          <Check className="size-4 shrink-0 text-emerald-400" />
+          <span>{toast}</span>
         </div>
       )}
 
