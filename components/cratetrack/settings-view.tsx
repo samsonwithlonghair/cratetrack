@@ -242,16 +242,22 @@ export function SettingsView({
           </div>
 
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-muted-foreground">
-              Last updated by{' '}
-              <span className="font-medium text-foreground">
-                {settings.updatedBy}
-              </span>{' '}
-              &middot;{' '}
-              <span className="font-mono tabular-nums">
-                {formatUpdatedAt(settings.updatedAt)}
-              </span>
-            </p>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">
+                Last updated by{' '}
+                <span className="font-medium text-foreground">
+                  {settings.updatedBy}
+                </span>{' '}
+                &middot;{' '}
+                <span className="font-mono tabular-nums">
+                  {formatUpdatedAt(settings.updatedAt)}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Applies to new deliveries only; active and closed deliveries
+                retain their original thresholds.
+              </p>
+            </div>
 
             <Button
               type="submit"

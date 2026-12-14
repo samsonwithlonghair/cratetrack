@@ -234,6 +234,10 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
     setInspectedCrateId(null)
   }, [reportDelivery?.id])
 
+  const chartTare = reportDelivery ? reportDelivery.tare : settings.tare
+  const chartMinNet = reportDelivery ? reportDelivery.minNet : settings.minNet
+  const chartMaxNet = reportDelivery ? reportDelivery.maxNet : settings.maxNet
+
   const orderedDeliveryCrates = useMemo(() => {
     if (!reportDelivery) return []
     return [...reportDelivery.crates].sort(
@@ -290,8 +294,8 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
   }, [validCrates, orderedDeliveryCrates])
 
   const chartScale = useMemo(() => {
-    const minThreshold = settings.minNet
-    const maxThreshold = settings.maxNet
+    const minThreshold = chartMinNet
+    const maxThreshold = chartMaxNet
     const netValues = validCrates.map((c) => c.net)
     const dataMin =
       netValues.length > 0 ? Math.min(...netValues, minThreshold) : minThreshold
@@ -306,7 +310,7 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
       baseline,
       ceiling: ceiling <= baseline ? baseline + 1 : ceiling,
     }
-  }, [validCrates, settings.minNet, settings.maxNet])
+  }, [validCrates, chartMinNet, chartMaxNet])
 
   const getYPercent = useCallback(
     (kg: number): number => {
@@ -358,8 +362,8 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
   const hasActiveHistoryFilter =
     searchQuery.trim().length > 0 || statusFilter !== 'all'
 
-  const minThresholdPct = getYPercent(settings.minNet)
-  const maxThresholdPct = getYPercent(settings.maxNet)
+  const minThresholdPct = getYPercent(chartMinNet)
+  const maxThresholdPct = getYPercent(chartMaxNet)
   const bandBottomPct = Math.min(minThresholdPct, maxThresholdPct)
   const bandHeightPct = Math.max(0, maxThresholdPct - minThresholdPct)
   const tightThresholds = maxThresholdPct - minThresholdPct < 14
@@ -661,17 +665,23 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
                 )}
               </div>
               {reportDelivery ? (
-                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                  <span className="font-mono font-medium text-foreground">
-                    {reportDelivery.id}
-                  </span>
-                  <span>&middot;</span>
-                  <span className="font-medium text-foreground">
-                    {reportDelivery.supplier}
-                  </span>
-                  <span>&middot;</span>
-                  <span className="font-mono">{reportDelivery.plate}</span>
-                </div>
+                <>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                    <span className="font-mono font-medium text-foreground">
+                      {reportDelivery.id}
+                    </span>
+                    <span>&middot;</span>
+                    <span className="font-medium text-foreground">
+                      {reportDelivery.supplier}
+                    </span>
+                    <span>&middot;</span>
+                    <span className="font-mono">{reportDelivery.plate}</span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                    Tare {chartTare.toFixed(2)} kg &middot; Target{' '}
+                    {chartMinNet.toFixed(1)}&ndash;{chartMaxNet.toFixed(1)} kg
+                  </div>
+                </>
               ) : (
                 <p className="mt-1 text-xs text-muted-foreground">
                   Select a delivery to inspect crate weight distribution
@@ -747,8 +757,8 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
                     : 'Awaiting non-void crate weights'}
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  Target {settings.minNet.toFixed(1)}&ndash;
-                  {settings.maxNet.toFixed(1)} kg net
+                  Target {chartMinNet.toFixed(1)}&ndash;
+                  {chartMaxNet.toFixed(1)} kg net
                 </span>
               </>
             )}
@@ -774,7 +784,7 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
                       }%`,
                     }}
                   >
-                    Max {settings.maxNet.toFixed(1)}
+                    Max {chartMaxNet.toFixed(1)}
                   </span>
                   <span
                     className={cn(
@@ -791,7 +801,7 @@ export function ReportsView({ settings, onUnauthorized }: ReportsViewProps) {
                       }%`,
                     }}
                   >
-                    Min {settings.minNet.toFixed(1)}
+                    Min {chartMinNet.toFixed(1)}
                   </span>
                 </div>
 
