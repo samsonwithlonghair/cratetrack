@@ -44,28 +44,28 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+    <div className="grid min-h-screen grid-rows-[1fr_auto_1fr] justify-items-center bg-background px-4 py-6">
+      <div className="flex items-center gap-3 self-end pb-6">
+        <div className="flex size-9 items-center justify-center rounded-lg bg-slate-950 text-emerald-400 shadow-xs">
+          <PackageCheck className="size-5" strokeWidth={2} />
+        </div>
+        <span className="text-2xl font-semibold tracking-tight text-foreground">
+          CrateTrack
+        </span>
+      </div>
+
       <section
         aria-labelledby="login-title"
-        className="w-full max-w-[380px] rounded-xl border border-border bg-card p-8 shadow-xs"
+        className="w-full max-w-[390px] rounded-xl border border-border bg-card p-7 shadow-xs"
       >
-        <div className="mb-7 flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-slate-950 text-emerald-400">
-            <PackageCheck className="size-4" strokeWidth={2} />
-          </div>
-          <span className="text-[15px] font-semibold tracking-tight text-foreground">
-            CrateTrack
-          </span>
-        </div>
-
-        <div className="mb-6">
+        <div className="mb-5">
           <h1
             id="login-title"
-            className="text-xl font-semibold tracking-tight text-foreground"
+            className="text-lg font-semibold tracking-tight text-foreground"
           >
             Sign in to your account
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Enter your operator or supervisor credentials.
           </p>
         </div>
@@ -83,7 +83,7 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
         {error && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-800"
+            className="mb-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700"
           >
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
             <span>{error}</span>
@@ -146,6 +146,8 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
           </Button>
         </form>
       </section>
+
+      <div aria-hidden="true" />
     </div>
   )
 }
