@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Lock, PackageCheck, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Loader2, PackageCheck, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ApiError, apiClient } from '@/lib/cratetrack-service'
@@ -44,56 +44,53 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <section
-        className="w-full max-w-[400px] rounded-xl border border-border bg-card p-7 shadow-sm"
         aria-labelledby="login-title"
+        className="w-full max-w-[380px] rounded-xl border border-border bg-card p-8 shadow-xs"
       >
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b1120] text-[#34d399]">
-            <PackageCheck size={20} strokeWidth={1.9} />
+        <div className="mb-7 flex items-center gap-2.5">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-slate-950 text-emerald-400">
+            <PackageCheck className="size-4" strokeWidth={2} />
           </div>
-          <div>
-            <div className="text-lg font-semibold tracking-tight text-foreground">
-              CrateTrack
-            </div>
-            <div className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-              Weighing Operations
-            </div>
-          </div>
+          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            CrateTrack
+          </span>
         </div>
 
-        <h1
-          id="login-title"
-          className="text-xl font-semibold tracking-tight text-foreground"
-        >
-          Sign in to CrateTrack
-        </h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          Enter your operator or supervisor credentials to continue.
-        </p>
+        <div className="mb-6">
+          <h1
+            id="login-title"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Sign in to your account
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Enter your operator or supervisor credentials.
+          </p>
+        </div>
 
         {notice && !error && (
           <div
-            className="mt-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800"
             role="status"
+            className="mb-5 flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900"
           >
-            <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
             <span>{notice}</span>
           </div>
         )}
 
         {error && (
           <div
-            className="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700"
             role="alert"
+            className="mb-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-800"
           >
-            <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
             <span>{error}</span>
           </div>
         )}
 
-        <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-1.5">
             <label
               htmlFor="login-username"
@@ -107,8 +104,7 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
               autoComplete="username"
               autoFocus
               required
-              placeholder="Enter username"
-              className="bg-card"
+              placeholder="Enter your username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={submitting}
@@ -127,8 +123,7 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
               type="password"
               autoComplete="current-password"
               required
-              placeholder="Enter password"
-              className="bg-card"
+              placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={submitting}
@@ -137,19 +132,19 @@ export function LoginScreen({ notice, onAuthenticated }: LoginScreenProps) {
 
           <Button
             type="submit"
-            size="lg"
-            className="w-full"
+            className="mt-2 h-10 w-full font-medium"
             disabled={submitting}
           >
-            <Lock size={15} />
-            {submitting ? 'Signing in\u2026' : 'Sign in'}
+            {submitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Signing in&hellip;
+              </>
+            ) : (
+              'Sign in'
+            )}
           </Button>
         </form>
-
-        <div className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
-          <ShieldCheck size={14} className="shrink-0 text-primary" />
-          <span>Role-enforced session &middot; CrateTrack Cloud</span>
-        </div>
       </section>
     </div>
   )
