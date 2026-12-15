@@ -1,5 +1,5 @@
 export type CrateStatus = 'ok' | 'underweight' | 'overweight' | 'void'
-export type Crate = { id: string; gross: number; net: number; status: CrateStatus; createdAt: string; voidReason?: string }
+export type Crate = { id: string; crateCode?: string; gross: number; net: number; status: CrateStatus; createdAt: string; voidReason?: string }
 export type Delivery = { id: string; supplier: string; plate: string; expected: number; startedAt: string; closedAt?: string; crates: Crate[] }
 export type Settings = { tare: number; minNet: number; maxNet: number }
 
